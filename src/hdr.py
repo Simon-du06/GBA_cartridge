@@ -1,3 +1,26 @@
+MAKER_CODES = {
+    "01": "Nintendo",
+    "08": "Capcom",
+    "0A": "Jaleco",
+    "13": "Electronic Arts (Japan)",
+    "18": "Hudson Soft",
+    "28": "Kemco",
+    "41": "Ubisoft",
+}
+
+DATE_CODES = {
+    "A": "2001..2003 (old)",
+    "B": "2003.. (new)",
+    "C": "Not used yet",
+}
+
+DESTINATION_CODES = {
+    "J": "Japan",
+    "E": "USA/English",
+    "P": "Europe/Elsewhere",
+    "F": "French",
+}
+
 class Header:
     def __init__(self, entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum):
         self.entry_point = entry_point
@@ -18,15 +41,15 @@ def parse(gba_files):
     if len(header) < 0xC0:
         raise ValueError("File is too short to contain a coorect header")
     
-    entry_point = header[0x00:0x03]
-    nintendo_logo = header[0x04:0x9F].hex()
-    game_title = header[0xA0:0xAB].decode('ascii')
-    game_code = header[0xAC:0xAF].decode('ascii')
+    entry_point = header[0x00:0x04]
+    nintendo_logo = header[0x04:0xA0].hex()
+    game_title = header[0xA0:0xAC].decode('ascii')
+    game_code = header[0xAC:0xB0].decode('ascii')
     maker_code = header[0xB0:0xB2].decode('ascii')
     fixed_value = header[0xB2]
     unit_code = header[0xB3]
     device_type = header[0xB4]
-    reserved = header[0xB5:0xBB]
+    reserved = header[0xB5:0xBC]
     software_version = header[0xBC]
     checksum = header[0xBD]
     return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum)
@@ -40,16 +63,6 @@ def validate_fixed_value(value):
 
 def validate_reserved(reserved):
     return all(x == 0 for x in reserved)
-
-MAKER_CODES = {
-    "01": "Nintendo",
-    "08": "Capcom",
-    "0A": "Jaleco",
-    "13": "Electronic Arts (Japan)",
-    "18": "Hudson Soft",
-    "28": "Kemco",
-    "41": "Ubisoft",
-}
 
 def build_display_data(header: Header):
     return {
@@ -69,9 +82,9 @@ def build_display_data(header: Header):
         "game title": header.game_title,
 
         "game code": {
-            "code": None,
-            "date": None,
-            "language": None
+            "code": header.game_code,
+            "date": DATE_CODES.get(header.game_code[0], "Unknown Date"),
+            "language": DESTINATION_CODES.get(header.game_code[3], "Specific Language")
         },
 
         "maker code": {
