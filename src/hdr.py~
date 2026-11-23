@@ -1,0 +1,10 @@
+def parse(gba_files):
+    header = gba_files.read(0xC0)
+
+    if len(header) < 0xC0:
+        raise ValueError("File is too short to contain a coorect header")
+    
+    entry_point_= header[0x00:0x03].hex()
+    nintendo_logo = header[0x04:0x9F].hex()
+    game_title = header[0xA0:0xAB].decode('ascii')
+

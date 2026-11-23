@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import click
+import src.hdr as header
 
 @click.group()
 def cli():
@@ -13,10 +14,10 @@ def hdr():
     pass
 
 @click.command()
-@click.argument('GBA_FILES', type=click.File('r'))
+@click.argument('GBA_FILES', type=click.File('rb'))
 def dump(gba_files):
     """ dump / display cartridge header information"""
-    return
+    return header.parse(gba_files)
 
 hdr.add_command(dump)
 
