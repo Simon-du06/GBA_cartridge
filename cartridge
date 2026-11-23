@@ -13,8 +13,8 @@ def hdr():
     pass
 
 @click.command()
-# @click.option('GBA_FILES', type=click.File('r'))
-def dump():
+@click.argument('GBA_FILES', type=click.File('r'))
+def dump(gba_files):
     """ dump / display cartridge header information"""
     return
 
