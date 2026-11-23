@@ -22,13 +22,13 @@ def parse(gba_files):
     nintendo_logo = header[0x04:0x9F].hex()
     game_title = header[0xA0:0xAB].decode('ascii')
     game_code = header[0xAC:0xAF].decode('ascii')
-    maker_code = header[0xB0:0xB1].decode('ascii')
+    maker_code = header[0xB0:0xB2].decode('ascii')
     fixed_value = header[0xB2]
-    unit_code = hex(header[0xB3])
-    device_type = hex(header[0xB4])
+    unit_code = header[0xB3]
+    device_type = header[0xB4]
     reserved = header[0xB5:0xBB]
-    software_version = hex(header[0xBC])
-    checksum = hex(header[0xBD])
+    software_version = header[0xBC]
+    checksum = header[0xBD]
     return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum)
 
 def validate_entry_point(entry_point):
@@ -40,6 +40,16 @@ def validate_fixed_value(value):
 
 def validate_reserved(reserved):
     return all(x == 0 for x in reserved)
+
+MAKER_CODES = {
+    "01": "Nintendo",
+    "08": "Capcom",
+    "0A": "Jaleco",
+    "13": "Electronic Arts (Japan)",
+    "18": "Hudson Soft",
+    "28": "Kemco",
+    "41": "Ubisoft",
+}
 
 def build_display_data(header: Header):
     return {
@@ -65,8 +75,8 @@ def build_display_data(header: Header):
         },
 
         "maker code": {
-            "id": None,
-            "developer": None
+            "id": header.maker_code,
+            "developer": MAKER_CODES.get(header.maker_code, "Unknown")
         },
 
         "fixed value": ("valid (96h)" 
@@ -74,16 +84,16 @@ def build_display_data(header: Header):
             else "invalid"
         ),
 
-        "unit code": header.unit_code,
+        "unit code": f"{header.unit_code:02x}",
 
-        "device type": f"{header.device_type}h",
+        "device type": f"{header.device_type:02x}h",
 
         "reserved": ("valid"
             if validate_reserved(header.reserved)
             else "invalid"
         ),
 
-        "software ver": f"{header.software_version}h",
+        "software ver": f"{header.software_version:02x}h",
 
         "checksum": {
             "valid": None,
