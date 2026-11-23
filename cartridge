@@ -17,7 +17,9 @@ def hdr():
 @click.argument('GBA_FILES', type=click.File('rb'))
 def dump(gba_files):
     """ dump / display cartridge header information"""
-    return header.parse(gba_files)
+    headr = header.parse(gba_files)
+    data = header.build_display_data(headr)
+    return header.print_tree(data)
 
 hdr.add_command(dump)
 

@@ -1,22 +1,115 @@
+class Header:
+    def __init__(self, entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum):
+        self.entry_point = entry_point
+        self.nintendo_logo = nintendo_logo
+        self.game_title = game_title
+        self.game_code = game_code
+        self.maker_code = maker_code
+        self.fixed_value = fixed_value
+        self.unit_code = unit_code
+        self.device_type = device_type
+        self.reserved = reserved
+        self.software_version = software_version
+        self.checksum = checksum
+
 def parse(gba_files):
     header = gba_files.read(0xC0)
 
     if len(header) < 0xC0:
         raise ValueError("File is too short to contain a coorect header")
     
-    entry_point_= header[0x00:0x03].hex()
+    entry_point = header[0x00:0x03]
     nintendo_logo = header[0x04:0x9F].hex()
     game_title = header[0xA0:0xAB].decode('ascii')
     game_code = header[0xAC:0xAF].decode('ascii')
     maker_code = header[0xB0:0xB1].decode('ascii')
-    fixed_value = hex(header[0xB2])
+    fixed_value = header[0xB2]
     unit_code = hex(header[0xB3])
     device_type = hex(header[0xB4])
-    reserved = header[0xB5:0xBB].hex()
+    reserved = header[0xB5:0xBB]
     software_version = hex(header[0xBC])
     checksum = hex(header[0xBD])
-    
-    
+    return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum)
 
-    
+def validate_entry_point(entry_point):
+    data = int.from_bytes(entry_point, byteorder='little')
+    return True
 
+def validate_fixed_value(value):
+    return value == 0x96
+
+def validate_reserved(reserved):
+    return all(x == 0 for x in reserved)
+
+def build_display_data(header: Header):
+    return {
+        "entry": {
+            "valid": ("valid" 
+                if validate_entry_point(header.entry_point)
+                else "invalid"),
+            "raw": header.entry_point,
+            "opcode": None
+        },
+
+        "nintendo logo": {
+            "status": None,
+            "debugging": None
+        },
+
+        "game title": header.game_title,
+
+        "game code": {
+            "code": None,
+            "date": None,
+            "language": None
+        },
+
+        "maker code": {
+            "id": None,
+            "developer": None
+        },
+
+        "fixed value": ("valid (96h)" 
+            if validate_fixed_value(header.fixed_value) 
+            else "invalid"
+        ),
+
+        "unit code": header.unit_code,
+
+        "device type": f"{header.device_type}h",
+
+        "reserved": ("valid"
+            if validate_reserved(header.reserved)
+            else "invalid"
+        ),
+
+        "software ver": f"{header.software_version}h",
+
+        "checksum": {
+            "valid": None,
+            "rom": None,
+            "our": None
+        }
+    }
+
+def print_tree(data, prefix="", file=""):
+    elements = list(data.items())
+    elbow = "└──"
+    pipe = "│  "
+    tee = "├──"
+    blank = "   "
+
+    if file:
+        print(file)
+    for i, (key, value) in enumerate(elements):
+        last = i == len(data) - 1
+
+        branch = elbow if last else tee
+
+        if isinstance(value, dict):
+            print(prefix + branch + " " + key + ":")
+            new_prefix = prefix + (blank if last else pipe)
+
+            print_tree(value, new_prefix)
+        else:
+            print(prefix + branch + f" {key}: {value}")
