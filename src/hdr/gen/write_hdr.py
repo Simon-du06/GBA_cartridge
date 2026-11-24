@@ -10,11 +10,10 @@ def write_hdr(output_file, name):
     else:
         game_title = Path(output_file.name).stem[:12].ljust(12, '\0')
 
-    entry_point = 0xea000000
+    entry_point = 0xea00002e
     nintendo_logo = NINTENDO_LOGO
     game_code = "BTSP"
     maker_code = "01"
-    main_unit_code = 0x00
     fixed_value = 0x96
     unit_code = 0x00
     device_type = 0x00
@@ -27,7 +26,6 @@ def write_hdr(output_file, name):
         game_title.encode('ascii') +
         game_code.encode('ascii') +
         maker_code.encode('ascii') +
-        bytes([main_unit_code]) +
         bytes([fixed_value]) +
         bytes([unit_code]) +
         bytes([device_type]) +
