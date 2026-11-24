@@ -1,6 +1,6 @@
-from src.dump.validate import *
-from src.dump.constants import *
-from src.dump.parsing import *
+from src.hdr.dump.validate import *
+from src.hdr.common.constants import *
+from src.hdr.dump.parsing import *
 
 def build_display_data(header: Header):
     checksum = validate_checksum(header.raw, header.checksum)

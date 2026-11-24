@@ -2,8 +2,9 @@
 
 from pathlib import Path
 import click
-from src.dump.display import build_display_data, print_tree
-from src.dump.parsing import parse
+from src.hdr.dump.display import build_display_data, print_tree
+from src.hdr.dump.parsing import parse
+from src.hdr.gen.write_hdr import write_hdr
 
 
 @click.group()
@@ -24,7 +25,17 @@ def dump(gba_files):
     data = build_display_data(headr)
     return print_tree(data, "", Path(gba_files.name).name)
 
+@click.command()
+@click.option('--binary', '-b', type=click.File('rb'), required=True, help='onput binary file')
+@click.option('--output', '-o', type=click.File('wb'), required=True, help='output filename')
+@click.option('--name', '-n', type=str, help='Internal cartridge name (default: filename)')
+def gen(binary, output, name):
+    """ generate cartridge header from binary file"""
+    write_hdr(output, name)
+    return
+
 hdr.add_command(dump)
+hdr.add_command(gen)
 
 cli.add_command(hdr)
 

@@ -1,5 +1,5 @@
-from src.dump.validate import *
-from src.dump.constants import *
+from src.hdr.dump.validate import *
+from src.hdr.common.constants import *
 
 class Header:
     def __init__(self, entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum, raw):
