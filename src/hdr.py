@@ -41,8 +41,8 @@ def parse(gba_files):
 
     if len(header) < 0xC0:
         raise ValueError("File is too short to contain a coorect header")
-    
-    entry_point = header[0x00:0x04]
+
+    entry_point = int.from_bytes(header[0x00:0x04], byteorder='little')
     nintendo_logo = header[0x04:0xA0].hex()
     game_title = header[0xA0:0xAC].decode('ascii')
     game_code = header[0xAC:0xB0].decode('ascii')
@@ -56,7 +56,7 @@ def parse(gba_files):
     return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum, header)
 
 def validate_entry_point(entry_point):
-    data = int.from_bytes(entry_point, byteorder='little')
+    valid = entry_point & 0xea000000
     return True
 
 def validate_fixed_value(value):
@@ -82,7 +82,7 @@ def build_display_data(header: Header):
             "valid": ("valid" 
                 if validate_entry_point(header.entry_point)
                 else "invalid"),
-            "raw": header.entry_point,
+            "raw": hex(header.entry_point),
             "opcode": None
         },
 
