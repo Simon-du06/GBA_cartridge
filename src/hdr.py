@@ -56,8 +56,16 @@ def parse(gba_files):
     return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum, header)
 
 def validate_entry_point(entry_point):
-    valid = entry_point & 0xea000000
-    return True
+    valid = (entry_point & 0xFE000000) == 0xEA000000
+    return valid
+
+def get_opcode(entry_point):
+    opcode = (entry_point >> 24) & 1
+    mnemonic = "bl" if opcode == 1 else "b"
+
+    off = entry_point & 0xFFFFFF
+    target = off * 4 + 8
+    return f"{mnemonic} {target:#x}"
 
 def validate_fixed_value(value):
     return value == 0x96
@@ -83,7 +91,7 @@ def build_display_data(header: Header):
                 if validate_entry_point(header.entry_point)
                 else "invalid"),
             "raw": hex(header.entry_point),
-            "opcode": None
+            "opcode": get_opcode(header.entry_point)
         },
 
         "nintendo logo": {
