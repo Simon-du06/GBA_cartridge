@@ -2,7 +2,8 @@
 
 from pathlib import Path
 import click
-import src.hdr as header
+from src.dump.display import build_display_data, print_tree
+from src.dump.parsing import parse
 
 
 @click.group()
@@ -19,9 +20,9 @@ def hdr():
 @click.argument('GBA_FILES', type=click.File('rb'))
 def dump(gba_files):
     """ dump / display cartridge header information"""
-    headr = header.parse(gba_files)
-    data = header.build_display_data(headr)
-    return header.print_tree(data, "", Path(gba_files.name).name)
+    headr = parse(gba_files)
+    data = build_display_data(headr)
+    return print_tree(data, "", Path(gba_files.name).name)
 
 hdr.add_command(dump)
 
