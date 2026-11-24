@@ -22,7 +22,7 @@ DESTINATION_CODES = {
 }
 
 class Header:
-    def __init__(self, entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum):
+    def __init__(self, entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum, raw):
         self.entry_point = entry_point
         self.nintendo_logo = nintendo_logo
         self.game_title = game_title
@@ -34,6 +34,7 @@ class Header:
         self.reserved = reserved
         self.software_version = software_version
         self.checksum = checksum
+        self.raw = raw
 
 def parse(gba_files):
     header = gba_files.read(0xC0)
@@ -52,7 +53,7 @@ def parse(gba_files):
     reserved = header[0xB5:0xBC]
     software_version = header[0xBC]
     checksum = header[0xBD]
-    return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum)
+    return Header(entry_point, nintendo_logo, game_title, game_code, maker_code, fixed_value, unit_code, device_type, reserved, software_version, checksum, header)
 
 def validate_entry_point(entry_point):
     data = int.from_bytes(entry_point, byteorder='little')
@@ -64,7 +65,18 @@ def validate_fixed_value(value):
 def validate_reserved(reserved):
     return all(x == 0 for x in reserved)
 
+def validate_checksum(raw_head, checksum):
+    check = 0x00
+
+    for i in raw_head[0x0A0:0xBD]:
+        check = check - i
+    check = check - 0x19 & 0xFF
+    return check == checksum, check
+
+
 def build_display_data(header: Header):
+    checksum = validate_checksum(header.raw, header.checksum)
+
     return {
         "entry": {
             "valid": ("valid" 
@@ -109,9 +121,12 @@ def build_display_data(header: Header):
         "software ver": f"{header.software_version:02x}h",
 
         "checksum": {
-            "valid": None,
-            "rom": None,
-            "our": None
+            "valid": ("valid" 
+                if checksum[0]
+                else "invalid"
+            ),
+            "rom": header.checksum,
+            "our": checksum[1]
         }
     }
 
