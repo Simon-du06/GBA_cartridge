@@ -5,7 +5,7 @@ import click
 from src.hdr.dump.display import build_display_data, print_tree
 from src.hdr.dump.parsing import parse
 from src.hdr.gen.write_hdr import write_hdr
-
+from src.hdr.gen.write_file import write_file
 
 @click.group()
 def cli():
@@ -32,7 +32,7 @@ def dump(gba_files):
 def gen(binary, output, name):
     """ generate cartridge header from binary file"""
     write_hdr(output, name)
-    return
+    return write_file(binary, output)
 
 hdr.add_command(dump)
 hdr.add_command(gen)
