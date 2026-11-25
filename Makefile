@@ -1,15 +1,15 @@
 # Simple makefile for assembling and linking a GBA program inspired from my cartridge project.
 CC              := arm-none-eabi-gcc
 OBJCOPY         := arm-none-eabi-objcopy
-FIX             := ./../../cartridge hdr gen
+FIX             := ./cartridge hdr gen
 
 PROJECT_NAME    := test
 BUILD_DIR       := build
 OUTPUT          := $(BUILD_DIR)/$(PROJECT_NAME)
 ROOT_ROM        := $(PROJECT_NAME).gba
-LDSCRIPT        := gba.ld
+LDSCRIPT        := $(BUILD_DIR)/gba.ld
 
-SRC_FILES       := bootstrap.S
+SRC_FILES       := $(BUILD_DIR)/bootstrap.S
 
 CFLAGS          := -mcpu=arm7tdmi -mlittle-endian -nostdlib -T $(LDSCRIPT)
 
@@ -31,9 +31,11 @@ $(BUILD_DIR):
 	mkdir -p $@
 
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(OUTPUT).bin
+	rm -rf $(OUTPUT).elf
 
 fclean: clean
+	rm -rf $(OUTPUT).gba
 	rm -f $(ROOT_ROM)
 
 re: fclean all

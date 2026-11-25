@@ -7,6 +7,8 @@ from src.hdr.dump.parsing import parse
 from src.hdr.gen.write_hdr import write_hdr
 from src.hdr.gen.write_file import write_file
 
+from src.build.call_make import call_make
+
 @click.group()
 def cli():
     """Cartridge SDK CLI entry"""
@@ -37,7 +39,13 @@ def gen(binary, output, name):
 hdr.add_command(dump)
 hdr.add_command(gen)
 
+@click.command()
+def build():
+    """ build abstraction"""
+    return call_make()
+
 cli.add_command(hdr)
+cli.add_command(build)
 
 if __name__ == '__main__':
     cli()
