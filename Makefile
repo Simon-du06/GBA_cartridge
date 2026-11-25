@@ -9,6 +9,8 @@ OUTPUT          := $(BUILD_DIR)/$(PROJECT_NAME)
 ROOT_ROM        := $(PROJECT_NAME).gba
 LDSCRIPT        := $(BUILD_DIR)/gba.ld
 
+EMULATOR_DIR    := emulator
+
 SRC_FILES       := $(BUILD_DIR)/bootstrap.S
 
 CFLAGS          := -mcpu=arm7tdmi -mlittle-endian -nostdlib -T $(LDSCRIPT)
@@ -30,6 +32,9 @@ $(OUTPUT).elf: $(SRC_FILES) $(LDSCRIPT) | $(BUILD_DIR)
 $(BUILD_DIR):
 	mkdir -p $@
 
+emu : all
+	cargo run --manifest-path $(EMULATOR_DIR)/Cargo.toml -- --rom $(ROOT_ROM)
+
 clean:
 	rm -rf $(OUTPUT).bin
 	rm -rf $(OUTPUT).elf
@@ -42,4 +47,4 @@ re: fclean all
 
 print-%: ; @echo $* = $($*)
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re emu

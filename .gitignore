@@ -1,4 +1,10 @@
+# Python related files
 .venv
 __pycache__
-ROM
 *.pyc
+
+# GBA
+ROM
+emulator/
+*.bin
+*.elf

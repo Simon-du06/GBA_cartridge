@@ -8,6 +8,8 @@ from src.hdr.gen.write_hdr import write_hdr
 from src.hdr.gen.write_file import write_file
 
 from src.build.call_make import call_make
+from src.build.call_emu import call_emu
+
 
 @click.group()
 def cli():
@@ -41,11 +43,17 @@ hdr.add_command(gen)
 
 @click.command()
 def build():
-    """ build abstraction"""
+    """build abstraction"""
     return call_make()
+
+@click.command()
+def emu():
+    """start the emulator"""
+    return call_emu()
 
 cli.add_command(hdr)
 cli.add_command(build)
+cli.add_command(emu)
 
 if __name__ == '__main__':
     cli()
