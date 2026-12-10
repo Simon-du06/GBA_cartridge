@@ -28,6 +28,9 @@ _bootstrap:
     ldr r2, [r2]
     strh r2, [r0]
     ldr r3, [r0]
+    ldr r13, =hw_wram_stack_addr
+    ldr r13, r[13]
+    
 
     // VRAM color fill
     // @note
@@ -61,3 +64,5 @@ reg_dispcnt_addr:
     .long 0x04000000
 reg_dispcnt_config:
     .word 0x0403
+hw_wram_stack_addr:
+    .long 0x3007F00
