@@ -11,7 +11,8 @@ LDSCRIPT        := $(BUILD_DIR)/gba.ld
 
 EMULATOR_DIR    := emulator
 
-SRC_FILES       := $(BUILD_DIR)/bootstrap.S
+SRC_FILES       := $(BUILD_DIR)/bootstrap.S \
+				$(BUILD_DIR)/main.c
 
 CFLAGS          := -mcpu=arm7tdmi -mlittle-endian -nostdlib -T $(LDSCRIPT)
 
