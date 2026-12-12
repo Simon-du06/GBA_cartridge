@@ -4,7 +4,8 @@
 void main(void)
 {
     dinit();
+    dclear(C_RED);
     while (true) {
-        dclear(C_RED);
+        ;
     } 
 }

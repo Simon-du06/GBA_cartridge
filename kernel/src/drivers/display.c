@@ -25,3 +25,23 @@ void dclear(color_t color)
         hw_vram_addr[i] = color;
     }
 }
+
+color_t dgetpixel(int x, int y)
+{
+    volatile u16 *hw_vram_addr = (void *)0x06000000;        // Video RAM   
+    
+    if ((x < 0 || x >= D_WIDTH) || (y < 0 || y > D_HEIGHT))
+        return C_NONE;
+    return (color_t)hw_vram_addr[y * D_WIDTH + x];
+}
+
+void dpixel(int x, int y, color_t color)
+{
+    volatile u16 *hw_vram_addr = (void *)0x06000000;        // Video RAM   
+    
+    if ((x < 0 || x >= D_WIDTH) || (y < 0 || y > D_HEIGHT))
+        return;
+    if (color == C_INVERT)
+        color = color ^ 0x7FFF;
+    hw_vram_addr[y * D_WIDTH + x] = (u16)color;
+}
