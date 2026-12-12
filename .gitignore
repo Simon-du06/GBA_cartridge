@@ -6,6 +6,7 @@ __pycache__
 # GBA
 ROM
 emulator/
+saves/
 *.bin
 *.elf
 build/

@@ -95,6 +95,3 @@ extern void dpixel(int x, int y, color_t color);
 extern color_t dgetpixel(int x, int y);
 
 #endif /* DISPLAY_H */
-
-
-#endif /* DISPLAY_H */
