@@ -4,17 +4,19 @@ OBJCOPY         := arm-none-eabi-objcopy
 FIX             := ./cartridge hdr gen
 
 PROJECT_NAME    := test
+KERNEL_DIR      := kernel
 BUILD_DIR       := build
 OUTPUT          := $(BUILD_DIR)/$(PROJECT_NAME)
 ROOT_ROM        := $(PROJECT_NAME).gba
-LDSCRIPT        := $(BUILD_DIR)/gba.ld
+LDSCRIPT        := $(KERNEL_DIR)/gba.ld
 
 EMULATOR_DIR    := emulator
 
-SRC_FILES       := $(BUILD_DIR)/bootstrap.S \
-				$(BUILD_DIR)/main.c
+SRC_FILES       := $(KERNEL_DIR)/src/boot/bootstrap.S \
+                   $(KERNEL_DIR)/main.c \
+                   $(KERNEL_DIR)/src/drivers/display.c
 
-CFLAGS          := -mcpu=arm7tdmi -mlittle-endian -nostdlib -T $(LDSCRIPT)
+CFLAGS          := -mcpu=arm7tdmi -mlittle-endian -nostdlib -I $(KERNEL_DIR)/include -T $(LDSCRIPT)
 
 all: $(ROOT_ROM)
 
@@ -33,15 +35,13 @@ $(OUTPUT).elf: $(SRC_FILES) $(LDSCRIPT) | $(BUILD_DIR)
 $(BUILD_DIR):
 	mkdir -p $@
 
-emu : all
+emu: all
 	cargo run --manifest-path $(EMULATOR_DIR)/Cargo.toml -- --rom $(ROOT_ROM)
 
 clean:
-	rm -rf $(OUTPUT).bin
-	rm -rf $(OUTPUT).elf
+	rm -rf $(BUILD_DIR)
 
 fclean: clean
-	rm -rf $(OUTPUT).gba
 	rm -f $(ROOT_ROM)
 
 re: fclean all
