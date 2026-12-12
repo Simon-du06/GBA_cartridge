@@ -1,4 +1,4 @@
-.section .bootstrap, ""
+.section .bootstrap, "ax"
 .global _bootstrap
 
 //---
@@ -8,12 +8,16 @@
 // Bootstrap code, aggressively request a RED screen
 // @notes
 // - do not try this code on real hardware unless you want to destroy your
-// batteries life...
+//   batteries life...
 // - this code is located right after the CARTRIDGE header
 // - no interruption handler setup...So, aggressively mask all possible
-// interrupt to avoid hardware crash
+//   interrupt to avoid hardware crash
 // - no stack setup, be careful
 _bootstrap:
+    // stack configuration
+    ldr r13, =hw_wram_stack_addr
+    ldr r13, [r13]
+
     // screen configuration
     // @note
     // - select the video mode 3 which is configure a basic VRAM
@@ -21,23 +25,18 @@ _bootstrap:
     // @out
     // - r3 -> new display register configuration
     // - r4 -> old display register configuration
-    ldr r0, =reg_dispcnt_addr
+    ldr r0, =hw_lcd_dispcnt_addr
     ldr r0, [r0]
-    ldr r4, [r0]
-    ldr r2, =reg_dispcnt_config
+    ldr r2, =dispcnt_config
     ldr r2, [r2]
     strh r2, [r0]
-    ldr r3, [r0]
-    ldr r13, =hw_wram_stack_addr
-    ldr r13, r[13]
-    
 
     // VRAM color fill
     // @note
     // - very, very, very slow VRAM update
     // - color the whole VRAM in RED
-    // - screen size (w=240,h=160
-    ldr r0, =vram_addr
+    // - screen size (w=240,h=160)
+    ldr r0, =hw_vram_addr
     ldr r0, [r0]
     mov r2, #31
     mov r1, #(240*160)
@@ -58,11 +57,11 @@ death_loop:
 // Data area
 //---
 .balign 4
-vram_addr:
+hw_vram_addr:
     .long 0x06000000
-reg_dispcnt_addr:
+hw_lcd_dispcnt_addr:
     .long 0x04000000
-reg_dispcnt_config:
+dispcnt_config:
     .word 0x0403
 hw_wram_stack_addr:
-    .long 0x3007F00
+    .long 0x03007F00
