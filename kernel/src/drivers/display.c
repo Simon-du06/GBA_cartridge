@@ -19,7 +19,9 @@ void dclear(color_t color)
     // - red : 0x001f (5 bits)
     // - green : 0x03e0 (5 bits)
     // - bleue : 0x7c00 (5 bits)
-    for (u16 i = 0; i < 240 * 160; i++) {
+    if ((i16)color < 0)
+        return;
+    for (u16 i = 0; i < D_WIDTH * D_HEIGHT; i++) {
         hw_vram_addr[i] = color;
     }
 }
