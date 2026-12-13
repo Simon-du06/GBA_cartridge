@@ -45,3 +45,22 @@ void dpixel(int x, int y, color_t color)
         color = color ^ 0x7FFF;
     hw_vram_addr[y * D_WIDTH + x] = (u16)color;
 }
+
+void drect(int x1, int y1, int x2, int y2, color_t color)
+{
+    if ((x1 < 0 || x1 >= D_WIDTH) ||
+        (x2 < 0 || x2 >= D_WIDTH) ||
+        (y1 < 0 || y1 > D_HEIGHT) ||
+        (y2 < 0 || y2 > D_HEIGHT))
+        return;
+    if (color == C_INVERT)
+        color = color ^ 0x7FFF;
+    for (u16 i = x1; i <= x2; i++)
+        dpixel(i, y1, color);
+    for (u16 j = y1 + 1; j < y2; j++) {
+        dpixel(x1, j, color);
+        dpixel(x2, j, color);
+    }
+    for (u16 i = x1; i <= x2; i++)
+        dpixel(i, y2, color);
+}
