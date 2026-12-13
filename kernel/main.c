@@ -1,4 +1,3 @@
-#include <stdbool.h>
 #include "display.h"
 
 void main(void)
