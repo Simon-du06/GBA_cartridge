@@ -55,12 +55,8 @@ void drect(int x1, int y1, int x2, int y2, color_t color)
         return;
     if (color == C_INVERT)
         color = color ^ 0x7FFF;
-    for (u16 i = x1; i <= x2; i++)
-        dpixel(i, y1, color);
-    for (u16 j = y1 + 1; j < y2; j++) {
-        dpixel(x1, j, color);
-        dpixel(x2, j, color);
+    for (u16 j = y1; j < y2; j++) {
+        for (u16 i = x1; i <= x2; i++)
+            dpixel(i, j, color);
     }
-    for (u16 i = x1; i <= x2; i++)
-        dpixel(i, y2, color);
 }
