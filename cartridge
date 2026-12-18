@@ -51,9 +51,24 @@ def emu():
     """start the emulator"""
     return call_emu()
 
+@click.command()
+@click.argument('ASSET_PATH', type=click.File('rb'))
+@click.option('--output', '-o', type=click.File('wb'), required=True, help='generated C file')
+@click.option('--width', '-w', type=int, required=True, help='width size of char in pixel')
+@click.option('--height', '-h', type=int, required=True, help='height size of char in pixel')
+@click.option('--margin', '-p', type=int, required=True, help='margin between char in pixel')
+@click.option('--line-height', '-l', type=int, required=True, help='virtual alignement line height in pixel')
+def conv():
+     """Convert a font asset into a raw C file"""
+     pass
+    #  return call_conv();
+
 cli.add_command(hdr)
 cli.add_command(build)
 cli.add_command(emu)
+cli.add_command(conv)
+
+
 
 if __name__ == '__main__':
     cli()
