@@ -10,6 +10,8 @@ from src.hdr.gen.write_file import write_file
 from src.build.call_make import call_make
 from src.build.call_emu import call_emu
 
+from src.conv.call_conv import call_conv
+
 
 @click.group()
 def cli():
@@ -52,16 +54,15 @@ def emu():
     return call_emu()
 
 @click.command()
-@click.argument('ASSET_PATH', type=click.File('rb'))
-@click.option('--output', '-o', type=click.File('wb'), required=True, help='generated C file')
+@click.argument('ASSET_PATH', type=click.Path(exists=True,))
+@click.option('--output', '-o', type=click.File('w'), required=True, help='generated C file')
 @click.option('--width', '-w', type=int, required=True, help='width size of char in pixel')
 @click.option('--height', '-h', type=int, required=True, help='height size of char in pixel')
 @click.option('--margin', '-p', type=int, required=True, help='margin between char in pixel')
 @click.option('--line-height', '-l', type=int, required=True, help='virtual alignement line height in pixel')
-def conv():
-     """Convert a font asset into a raw C file"""
-     pass
-    #  return call_conv();
+def conv(asset_path, output, width, height, margin, line_height):
+    """Convert a font asset into a raw C file"""
+    return call_conv(asset_path, output, width, height, margin, line_height)
 
 cli.add_command(hdr)
 cli.add_command(build)
